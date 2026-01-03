@@ -1,0 +1,27 @@
+# F# project ignore file
+
+# Binaries for the project
+**/bin/
+**/obj/
+
+# VS Code files
+.vscode/
+
+# Visual Studio files
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Package Manager files
+packages/
+
+# Rider files
+.idea/
+
+# Build results
+*.dll
+*.exe
+*.pdb
+*.fsx.fsi
