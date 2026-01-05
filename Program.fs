@@ -12,13 +12,20 @@ let main argv =
     let name = Console.ReadLine()
     let owner = { Name = name }
 
-    let account =
-        { AccountId = System.Guid.NewGuid()
-          Balance = 0M
-          Owner = owner }
+    // let account =
+    //     { AccountId = System.Guid.NewGuid()
+    //       Balance = 0M
+    //       Owner = owner }
 
-    let depositWithConsoleAudit = auditAs "deposit" consoleAudit deposit
-    let withdralWithConsoleAudit = auditAs "withdraw" consoleAudit withdraw
+    let account =
+        owner
+        |> FileRepository.findTransactionsOnDisk
+        |> fun (accountId, transactions) ->
+            loadAccount owner accountId transactions
+
+    printfn "Current balance: %M" account.Balance
+    let depositWithAudit = auditAs "deposit" combinedAudit deposit
+    let withdralWithAudit = auditAs "withdraw" combinedAudit withdraw
 
 
     let consoleCommand =
@@ -49,23 +56,17 @@ let main argv =
 
     let isStopCommand cmd = if cmd = 'x' then true else false
 
-    let getAmount cmd =
-
-        match cmd with
-        | 'd' -> cmd, 50M
-        | 'w' -> cmd, 25M
-        | _ -> 'x', 0M
 
 
 
     let processCommand (account: Account) (cmd, amount) =
         match cmd with
-        | 'd' -> depositWithConsoleAudit amount account
+        | 'd' -> depositWithAudit amount account
 
         | 'w' ->
-            
-                withdralWithConsoleAudit amount account
-           
+
+            withdralWithAudit amount account
+
 
 
         | _ -> account
@@ -82,6 +83,8 @@ let main argv =
         |> Seq.fold processCommand account
 
     0
+
+//Capstone project 3
 // let main argv =
 
 //     printf "Enter your name "

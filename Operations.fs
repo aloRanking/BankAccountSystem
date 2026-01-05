@@ -14,17 +14,34 @@ let withdraw amount account =
 
 
 let auditAs operationName audit operation amount account =
-    
-      
-        let updatedAccount = operation amount account
-        audit updatedAccount  $"Account {updatedAccount.AccountId} performed operation {operationName} for ${amount}, Balance now is ${updatedAccount.Balance}"
-        updatedAccount
-    // else if operationName = "withdraw" then
-    //     let updatedAccount = withdraw amount account
-    //     audit updatedAccount $"Account {updatedAccount.AccountId} performed operation {operationName} for ${amount}, Balance now is ${updatedAccount.Balance}"
-        
-    // else
-    //     failwith "Unknown operation"
-let consoleAudit account message   =
-    printfn "%s" message
-   
+    let updatedAccount = operation amount account
+
+    let accepted =
+        updatedAccount.Balance <> account.Balance
+
+    let transaction =
+        { Timestamp = System.DateTime.UtcNow
+          Operation = operationName
+          Amount = amount
+          Accepted = accepted }
+
+    audit updatedAccount transaction
+    updatedAccount
+
+let loadAccount owner accountId transactions =
+    let openingAccount =
+        { AccountId = accountId
+          Owner = owner
+          Balance = 0M }
+
+    transactions
+    |> Seq.sortBy (fun t -> t.Timestamp)
+    |> Seq.fold (fun account transaction ->
+        match transaction.Operation with
+        | "deposit" ->
+            deposit transaction.Amount account
+        | "withdraw" ->
+            withdraw transaction.Amount account
+        | _ ->
+            account
+    ) openingAccount
